@@ -1,0 +1,318 @@
+<!doctype html>
+
+<!-- 在 <head> 中加入 SheetJS CDN -->
+<script src="https://cdn.sheetjs.com/xlsx-0.19.1/package/dist/xlsx.full.min.js"></script>
+
+<style>
+ 
+</style>
+
+<div id="app">
+
+  <!-- ===== 主畫面 ===== -->
+  <div class="page" id="page-main">
+    <h1 class="rainbow-title">群組維護-範例</h1><br>
+    <button onclick="addGroup()">新增群組</button>
+    <button onclick="exportExcel()">匯出 Excel</button>
+    <input type="file" id="importFile" onchange="importExcel(event)" accept=".xlsx,.xls">
+    <br><br>
+    <label style="font-weight:bold; font-size:18px;">
+  <input type="checkbox" id="toggleAll"> 全部隱藏 / 顯示
+</label>
+<br><br>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 10%;">群組編碼</th>
+          <th style="width: 20%;">製程代碼</th>
+          <th style="width: 20%;">項目 / 參數</th>
+          <th style="width: 20%;">可作料號</th>
+          <th style="width: 30%;">操作</th>
+        </tr>
+      </thead>
+      <tbody id="main-table-body"></tbody>
+    </table>
+  </div>
+
+  <!-- ===== 製程維護 ===== -->
+  <div class="page" id="page-process">
+    <h2>製程維護</h2>
+    <button onclick="backToMain()">返回主畫面</button>
+    <button onclick="addProcess()">新增製程</button>
+    <table>
+      <thead>
+        <tr>
+          <th>製程代碼</th>
+          <th>刪除</th>
+        </tr>
+      </thead>
+      <tbody id="process-table"></tbody>
+    </table>
+  </div>
+
+  <!-- ===== 項目/參數維護 ===== -->
+  <div class="page" id="page-item">
+    <h2>項目 / 參數維護</h2>
+    <button onclick="backToMain()">返回主畫面</button>
+    <button onclick="addItem()">新增項目</button>
+    <table>
+      <thead>
+        <tr>
+          <th>編號</th>
+          <th>項目</th>
+          <th>格式</th>
+          <th>單位</th>
+          <th>上限</th>
+          <th>中間</th>
+          <th>下限</th>
+          <th>手動</th>
+          <th>刪除</th>
+        </tr>
+      </thead>
+      <tbody id="item-table"></tbody>
+    </table>
+  </div>
+
+  <!-- ===== 料號維護 ===== -->
+  <div class="page" id="page-material">
+    <h2>料號維護</h2>
+    <button onclick="backToMain()">返回主畫面</button>
+    <button onclick="addMaterial()">新增料號</button>
+    <table>
+      <thead>
+        <tr>
+          <th>料號</th>
+          <th>刪除</th>
+        </tr>
+      </thead>
+      <tbody id="material-table"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+let groupData = [
+  {
+    groupCode: "DWSD00001",
+    process: ["DWA050", "DWB050", "DWC050"],
+    items: [
+      { id: 1, name: "手感", type: "文字", unit: "手感", max: 0, mid: 0, min: 0, manual: false},
+      { id: 2, name: "外觀", type: "文字", unit: "外觀", max: 0, mid: 0, min: 0, manual: false},
+      { id: 3, name: "OF", type: "數值", unit: "gf", max: 0, mid: 125, min: 0, manual: false},
+    ],
+    materials: ["100014099", "100014343", "100014483"]
+  }
+];
+
+let currentGroupIndex = 0;
+
+// ================================
+// 顯示控制
+// ================================
+function showPage(page){
+  document.querySelectorAll(".page").forEach(p => p.style.display="none");
+  document.getElementById("page-"+page).style.display="block";
+  if(page==="main") renderMain();
+  if(page==="process") renderProcess();
+  if(page==="item") renderItem();
+  if(page==="material") renderMaterial();
+}
+function backToMain(){ showPage("main"); }
+
+// ================================
+// 主畫面渲染（多群組 + 子表格 + 刪除群組）
+// ================================
+function renderMain(){
+  let tbody=document.getElementById("main-table-body");
+  tbody.innerHTML="";
+  groupData.forEach((group,index)=>{
+    let itemHTML=`<table class="sub-table" style="display:none"><thead><tr>
+      <th>項目</th><th>格式</th><th>單位</th>
+      <th>上限</th><th>中間</th><th>下限</th><th>手動</th>
+    </tr></thead><tbody>`;
+    group.items.forEach(item=>{
+      itemHTML+=`<tr>
+        <td>${item.name}</td><td>${item.type}</td><td>${item.unit}</td>
+        <td>${item.max}</td><td>${item.mid}</td><td>${item.min}</td>
+        <td>${item.manual?"✔":""}</td>
+      </tr>`;
+    });
+    itemHTML+="</tbody></table>";
+
+    let matHTML=`<table class="sub-table" style="display:none"><thead><tr><th>料號</th></tr></thead><tbody>`;
+    group.materials.forEach(m=>matHTML+=`<tr><td>${m}</td></tr>`);
+    matHTML+="</tbody></table>";
+
+    tbody.innerHTML+=`<tr>
+      <td>${group.groupCode}</td>
+      <td>${group.process.join(", ")}</td>
+      <td>${itemHTML}</td>
+      <td>${matHTML}</td>
+     <td>
+  <input type="checkbox" data-hide="1" onchange="toggleSubTable(this)">隱藏
+
+  <button onclick="openProcess(${index})">製程</button>
+  <button onclick="openItem(${index})">項目參數</button>
+  <button onclick="openMaterial(${index})">料號</button>
+  <button class="delete-btn" onclick="deleteGroup(${index})">刪除群組</button>
+</td>
+    </tr>`;
+  });
+}
+function toggleSubTable(cb){
+  let tr = cb.closest("tr");
+  let subTables = tr.querySelectorAll(".sub-table");
+  subTables.forEach(t => t.style.display = cb.checked ? "table" : "none");
+}
+// ================================
+// 新增/刪除群組
+// ================================
+function addGroup(){
+  let code=prompt("請輸入新的群組編碼：");
+  if(!code||code.trim()===""){ alert("群組編碼不可為空"); return;}
+  groupData.push({
+    groupCode: code.trim(),
+    process: [],
+    items: [],
+    materials: []
+  });
+  renderMain();
+}
+function deleteGroup(i){
+  if(confirm("確定刪除此群組嗎？")){
+    groupData.splice(i,1);
+    renderMain();
+  }
+}
+
+// ================================
+// 切換到特定群組頁面
+// ================================
+function openProcess(i){ currentGroupIndex=i; showPage("process"); }
+function openItem(i){ currentGroupIndex=i; showPage("item"); }
+function openMaterial(i){ currentGroupIndex=i; showPage("material"); }
+
+// ================================
+// 製程維護
+// ================================
+function renderProcess(){
+  let tbody=document.getElementById("process-table"); tbody.innerHTML="";
+  groupData[currentGroupIndex].process.forEach((p,i)=>{
+    let tr=document.createElement("tr");
+    tr.innerHTML=`<td contenteditable="true">${p}</td>
+      <td><button class="delete-btn" onclick="deleteProcess(${i})">刪除</button></td>`;
+    tr.children[0].addEventListener("input",e=>{ groupData[currentGroupIndex].process[i]=e.target.innerText; renderMain(); });
+    tbody.appendChild(tr);
+  });
+}
+function addProcess(){ groupData[currentGroupIndex].process.push("NEW"); renderProcess(); renderMain();}
+function deleteProcess(i){ groupData[currentGroupIndex].process.splice(i,1); renderProcess(); renderMain();}
+
+// ================================
+// 項目 / 參數維護
+// ================================
+function renderItem(){
+  let tbody=document.getElementById("item-table"); tbody.innerHTML="";
+  groupData[currentGroupIndex].items.forEach((item,i)=>{
+    let tr=document.createElement("tr");
+    tr.innerHTML=`<td>${item.id}</td>
+      <td contenteditable="true">${item.name}</td>
+      <td contenteditable="true">${item.type}</td>
+      <td contenteditable="true">${item.unit}</td>
+      <td contenteditable="true">${item.max}</td>
+      <td contenteditable="true">${item.mid}</td>
+      <td contenteditable="true">${item.min}</td>
+      <td><input type="checkbox" ${item.manual?"checked":""}></td>
+      <td><button class="delete-btn" onclick="deleteItem(${i})">刪除</button></td>`;
+    let tds=tr.querySelectorAll("td[contenteditable='true']");
+    tds.forEach((td,idx)=>{ td.addEventListener("input",()=>{ let keys=["name","type","unit","max","mid","min"]; item[keys[idx]]=td.innerText; renderMain(); }); });
+    tr.querySelector("input").addEventListener("change",e=>{ item.manual=e.target.checked; renderMain(); });
+    tbody.appendChild(tr);
+  });
+}
+function addItem(){
+  let nextId=groupData[currentGroupIndex].items.length+1;
+  groupData[currentGroupIndex].items.push({id:nextId,name:"新項目",type:"",unit:"",max:0,mid:0,min:0,manual:false});
+  renderItem(); renderMain();
+}
+function deleteItem(i){ groupData[currentGroupIndex].items.splice(i,1); renderItem(); renderMain(); }
+
+// ================================
+// 料號維護
+// ================================
+function renderMaterial(){
+  let tbody=document.getElementById("material-table"); tbody.innerHTML="";
+  groupData[currentGroupIndex].materials.forEach((m,i)=>{
+    let tr=document.createElement("tr");
+    tr.innerHTML=`<td contenteditable="true">${m}</td>
+      <td><button class="delete-btn" onclick="deleteMaterial(${i})">刪除</button></td>`;
+    tr.children[0].addEventListener("input",e=>{ groupData[currentGroupIndex].materials[i]=e.target.innerText; renderMain(); });
+    tbody.appendChild(tr);
+  });
+}
+function addMaterial(){ groupData[currentGroupIndex].materials.push("000000000"); renderMaterial(); renderMain();}
+function deleteMaterial(i){ groupData[currentGroupIndex].materials.splice(i,1); renderMaterial(); renderMain();}
+
+// ================================
+// Excel 匯出/匯入
+// ================================
+function exportExcel(){
+  let wb=XLSX.utils.book_new();
+  groupData.forEach((group,index)=>{
+    let data=[["製程"],...group.process.map(p=>[p])];
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),group.groupCode+"_Process");
+    let itemData=[["編號","項目","格式","單位","上","中","下","手動"]];
+    group.items.forEach(i=>itemData.push([i.id,i.name,i.type,i.unit,i.max,i.mid,i.min,i.manual?"TRUE":"FALSE"]));
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(itemData),group.groupCode+"_Item");
+    let matData=[["料號"],...group.materials.map(m=>[m])];
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(matData),group.groupCode+"_Material");
+  });
+  XLSX.writeFile(wb,"GroupData.xlsx");
+}
+
+function importExcel(event){
+  let file=event.target.files[0];
+  let reader=new FileReader();
+  reader.onload=function(e){
+    let data=new Uint8Array(e.target.result);
+    let wb=XLSX.read(data,{type:'array'});
+    wb.SheetNames.forEach(sheet=>{
+      let arr=XLSX.utils.sheet_to_json(wb.Sheets[sheet],{header:1});
+      if(sheet.includes("_Process")){
+        let code=sheet.replace("_Process","");
+        let g=groupData.find(g=>g.groupCode===code);
+        if(!g){ g={groupCode:code,process:[],items:[],materials:[]}; groupData.push(g);}
+        g.process=arr.slice(1).map(r=>r[0]||"");
+      } else if(sheet.includes("_Item")){
+        let code=sheet.replace("_Item","");
+        let g=groupData.find(g=>g.groupCode===code);
+        if(!g){ g={groupCode:code,process:[],items:[],materials:[]}; groupData.push(g);}
+        g.items=arr.slice(1).map(r=>({id:r[0],name:r[1],type:r[2],unit:r[3],max:r[4],mid:r[5],min:r[6],manual:r[7]==="TRUE"}));
+      } else if(sheet.includes("_Material")){
+        let code=sheet.replace("_Material","");
+        let g=groupData.find(g=>g.groupCode===code);
+        if(!g){ g={groupCode:code,process:[],items:[],materials:[]}; groupData.push(g);}
+        g.materials=arr.slice(1).map(r=>r[0]);
+      }
+    });
+    renderMain();
+  }
+  reader.readAsArrayBuffer(file);
+}
+
+showPage("main");
+document.getElementById("toggleAll").addEventListener("change", function () {
+    let checked = this.checked;
+
+    // 找出所有「個別隱藏」的 checkbox
+    const allCB = document.querySelectorAll("input[type='checkbox'][data-hide='1']");
+
+    allCB.forEach(cb => {
+        cb.checked = checked;   // 把勾選狀態同步
+        toggleSubTable(cb);     // 呼叫你原本的顯示/隱藏邏輯
+    });
+});
+
+ 
+</script>

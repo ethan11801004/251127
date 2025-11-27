@@ -1,0 +1,254 @@
+/* ===== 整體版面 ===== */
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background-color: ##7a4f2a;
+  margin: 0;
+  padding: 20px;
+  
+}
+
+/* ===== 卡片式面板 ===== */
+.panel {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+  margin-bottom: 20px;
+}
+
+/* ===== 主表格 ===== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+th {
+  font-size: 20px;
+  font-weight: bold;
+  background: #4f6ef7;
+  color: white;
+  padding: 10px;
+  text-align: left;
+}
+
+td {
+  padding: 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* 交錯顏色 */
+tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+/* ===== 子表格 ===== */
+.sub-table {
+  width: 95%;
+  margin: 8px auto;
+  border: 1px solid #ccc;
+  background: #fafafa;
+  border-radius: 8px;
+  transition: all 0.25s ease; /* 展開更柔順 */
+}
+
+.sub-table th {
+  background: #475569;
+}
+
+/* ===== 按鈕美化 ===== */
+button {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-right: 6px;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+/* 不同功能按鈕配色 */
+button:nth-child(2) { background: #6366f1; color: white; }
+button:nth-child(3) { background: #0ea5e9; color: white; }
+button:nth-child(4) { background: #14b8a6; color: white; }
+
+button:hover {
+  opacity: 0.85;
+}
+
+/* 刪除按鈕 */
+.delete-btn {
+  background: #ef4444 !important;
+  color: white;
+}
+
+.delete-btn:hover {
+  background: #dc2626 !important;
+}
+
+/* ===== 新增群組按鈕 ===== */
+#addGroupBtn {
+  background: #16a34a;
+  color: white;
+  padding: 8px 14px;
+  font-size: 15px;
+}
+
+#addGroupBtn:hover {
+  background: #15803d;
+}
+
+/* ===== 彈出視窗 ===== */
+.modal {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-content {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  width: 320px;
+  box-shadow: 0 3px 15px rgba(0,0,0,0.25);
+}
+
+.modal input {
+  width: 100%;
+  padding: 8px;
+  margin-top: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+/* 彈窗按鈕 */
+.modal button {
+  margin-top: 10px;
+  width: 100%;
+  background: #3b82f6;
+  color: white;
+}
+
+.modal button:hover {
+  background: #2563eb;
+}
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background-color: #fdf7f2;
+  background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23c9a27e' fill-opacity='0.35'%3E%3Ccircle cx='60' cy='40' r='20'/%3E%3Ccircle cx='40' cy='30' r='8'/%3E%3Ccircle cx='80' cy='30' r='8'/%3E%3Ccircle cx='40' cy='90' r='12'/%3E%3Ccircle cx='80' cy='90' r='12'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+/* 七彩流光 + 燈罩發光標題 */
+.rainbow-title {
+  font-family: "Segoe UI", "Noto Sans", Arial, sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  text-transform: none;
+  letter-spacing: 0.6px;
+  margin: 0 0 12px 0;
+  padding: 12px 18px;
+  display: inline-block;
+  border-radius: 12px;
+
+  /* 文字漸層流動 */
+  background: linear-gradient(90deg,
+    #ff3b3b 0%,
+    #ff8a00 15%,
+    #ffd600 30%,
+    #3cff5c 45%,
+    #00d4ff 60%,
+    #5b6cff 75%,
+    #c75bff 90%,
+    #ff3b3b 100%);
+  background-size: 400% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rainbowMove 6s linear infinite;
+
+  /* 外層燈罩（柔和發光 + 內框） */
+  position: relative;
+  box-shadow:
+    0 6px 18px rgba(103, 58, 183, 0.12),
+    0 2px 8px rgba(0,0,0,0.08);
+}
+
+/* 偽元素做彩色發光燈罩（淡淡暈染） */
+.rainbow-title::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  z-index: -1;
+  border-radius: 16px;
+  background: linear-gradient(60deg,
+    rgba(255,59,59,0.12),
+    rgba(255,138,0,0.10),
+    rgba(45,205,128,0.08),
+    rgba(91,108,255,0.10),
+    rgba(199,91,255,0.12));
+  filter: blur(10px);
+  opacity: 0.95;
+  transition: opacity .3s ease;
+}
+
+/* 鼠標移上時發光加強 */
+.rainbow-title:hover::before {
+  filter: blur(16px);
+  opacity: 1;
+  transform: scale(1.02);
+}
+
+/* 下方底光線條（移動） */
+.rainbow-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 6px;
+  border-radius: 6px;
+  background: linear-gradient(90deg,
+    rgba(255,59,59,0.9),
+    rgba(255,138,0,0.9),
+    rgba(255,214,0,0.9),
+    rgba(60,255,92,0.9),
+    rgba(0,212,255,0.9),
+    rgba(91,108,255,0.9),
+    rgba(199,91,255,0.9));
+  background-size: 300% 100%;
+  animation: lightMove 4s linear infinite;
+  opacity: 0.95;
+  z-index: -1;
+}
+
+/* 文字漸層左右移動 */
+@keyframes rainbowMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* 底光移動 */
+@keyframes lightMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* 可選：在小螢幕時縮小字體 */
+@media (max-width: 520px) {
+  .rainbow-title { font-size: 20px; padding: 8px 12px; border-radius: 10px; }
+}
+ body { font-family: Arial; padding: 20px; }
+  .page { display: none; }
+  table { border-collapse: collapse; width: 100%; margin-top: 15px; }
+  th, td { border: 1px solid #ccc; padding: 6px; text-align: center; }
+  .delete-btn { background: #d9534f; color: white; border: none; padding: 4px 8px; cursor: pointer; }
+  .sub-table { border-collapse: collapse; width: 100%; background: #fafafa; font-size: 12px; margin: 5px 0; }
+  .sub-table th, .sub-table td { border: 1px solid #bbb; padding: 3px; text-align: center; }
